@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaptive Traffic Control</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <p class="eyebrow">Live intersection operations</p>
+        <h1>Adaptive Traffic Control</h1>
+      </div>
+      <div class="top-actions">
+        <span id="detectorStatus" class="system-pill">Starting</span>
+        <span id="clock" class="clock">--:--:--</span>
+        <button id="pauseBtn" class="control-btn" type="button">Pause</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <div class="main-column">
+        <section class="panel upload-panel" aria-label="Video upload controls">
+          <div class="panel-head">
+            <h2>Detection Setup</h2>
+            <span id="setupHint">Upload 4 road videos before starting</span>
+          </div>
+          <form id="uploadForm" class="upload-form">
+            <div class="upload-grid">
+              {% for lane in lanes %}
+              <label class="upload-field">
+                <span>Road {{ lane + 1 }} video</span>
+                <input id="laneInput{{ lane }}" name="lane_{{ lane }}" type="file" accept="video/*">
+              </label>
+              {% endfor %}
+            </div>
+            <div class="upload-actions">
+              <button id="startBtn" class="control-btn primary-btn" type="submit">Start Detection</button>
+              <button id="stopBtn" class="control-btn" type="button">Stop</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="video-wall" aria-label="Live road feeds">
+          {% for lane in lanes %}
+          <article class="feed" data-lane="{{ lane }}">
+            <div class="feed-head">
+              <div>
+                <h2 id="laneTitle{{ lane }}">Road {{ lane + 1 }}</h2>
+                <p id="laneSub{{ lane }}">Waiting for feed</p>
+              </div>
+              <span id="laneSignal{{ lane }}" class="signal-dot red">RED</span>
+            </div>
+            <img src="{{ url_for('video_feed', lane_id=lane) }}" alt="Road {{ lane + 1 }} live feed">
+          </article>
+          {% endfor %}
+        </section>
+      </div>
+
+      <aside class="insights" aria-label="Traffic analytics">
+        <section class="panel overview-panel">
+          <div class="panel-head">
+            <h2>Intersection</h2>
+            <span id="runtime">0s</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span>Total Vehicles</span>
+              <strong id="totalVehicles">0</strong>
+            </div>
+            <div class="kpi">
+              <span>Density</span>
+              <strong id="totalDensity">0.0</strong>
+            </div>
+            <div class="kpi">
+              <span>Active Road</span>
+              <strong id="activeRoad">R1</strong>
+            </div>
+            <div class="kpi">
+              <span>Remaining</span>
+              <strong id="remainingTime">0s</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="panel-head">
+            <h2>Lane Load</h2>
+            <span id="streamFps">0 fps</span>
+          </div>
+          <canvas id="densityChart" width="560" height="240" aria-label="Lane density chart"></canvas>
+        </section>
+
+        <section class="panel signal-panel">
+          <div class="panel-head">
+            <h2>Signal Plan</h2>
+            <span id="phaseMode">GREEN</span>
+          </div>
+          <div id="phaseList" class="phase-list"></div>
+        </section>
+
+        <section class="panel lane-panel">
+          <div class="panel-head">
+            <h2>Lane Detail</h2>
+            <span id="modelName">Model</span>
+          </div>
+          <div id="laneList" class="lane-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
